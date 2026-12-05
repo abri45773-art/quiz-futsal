@@ -355,8 +355,8 @@
         </div>
         <div class="vol-row">
           <label for="musicVol">🎚️ Volume musik</label>
-          <input type="range" id="musicVol" min="0" max="100" value="35" style="flex:1">
-          <span class="range-val" id="musicVolVal" style="font-size:14px">35%</span>
+          <input type="range" id="musicVol" min="0" max="100" value="65" style="flex:1">
+          <span class="range-val" id="musicVolVal" style="font-size:14px">65%</span>
         </div>
         <div class="vol-row">
           <label for="stereoWidth">🔊 Stereo Width</label>
@@ -531,8 +531,8 @@ function scheduler(){
   if(nextNoteTime<now-.05) nextNoteTime=now+.05;
   while(nextNoteTime<now+.15){
     const step=musicStep%16, delay=Math.max(0,nextNoteTime-now);
-    tone(mtof(NOTES[step]),.32,{type:"sine",vol:.12,delay,dest:musicBus,pan:step%2?.35:-.35});
-    if(step%4===0) tone(mtof(BASS[step/4]),.8,{vol:.12,delay,dest:musicBus});
+    tone(mtof(NOTES[step]),.32,{type:"sine",vol:.20,delay,dest:musicBus,pan:step%2?.35:-.35});
+    if(step%4===0) tone(mtof(BASS[step/4]),.8,{vol:.16,delay,dest:musicBus});
     nextNoteTime+=STEP_DUR; musicStep++;
   }
 }
