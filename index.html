@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Futsal dan Latihan</title>
+<meta name="description" content="Quiz futsal interaktif: peraturan, teknik dasar, strategi &amp; posisi, serta latihan fisik. Ada mode latihan, mode ujian, timer, streak, dan musik latar.">
+<meta name="theme-color" content="#06231a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <div id="homeScreen">
+    <header>
+      <span class="badge">⚽ Quiz Olahraga • Futsal</span>
+      <h1>Quiz <span class="accent">Futsal</span><br>dan Latihan 🏃</h1>
+      <p class="subtitle">Uji pengetahuanmu tentang peraturan futsal, teknik dasar, posisi &amp; strategi, sampai latihan fisik. Atur sendiri tingkat kesulitannya, nyalakan musiknya, dan jadilah MVP!</p>
+    </header>
+
+    <div class="card">
+      <h2><span class="ic">🎯</span> Pilih Tingkat Kesulitan</h2>
+      <p class="hint">Pilih preset cepat, atau pilih <b style="color:#ffd60a">Kustom</b> untuk mengatur level, kategori, jumlah soal, dan waktu sendiri.</p>
+      <div class="diff-grid" id="diffGrid">
+        <button class="diff-card" data-diff="easy">
+          <span class="emoji">🌱</span><b>Mudah</b><span>Untuk pemula yang baru belajar futsal</span><span class="stars">★☆☆</span>
+        </button>
+        <button class="diff-card active" data-diff="medium">
+          <span class="emoji">🔥</span><b>Sedang</b><span>Seimbang, cocok untuk latihan rutin</span><span class="stars">★★☆</span>
+        </button>
+        <button class="diff-card" data-diff="hard">
+          <span class="emoji">👑</span><b>Sulit</b><span>Khusus pemain &amp; pelatih berpengalaman</span><span class="stars">★★★</span>
+        </button>
+        <button class="diff-card" data-diff="mixed">
+          <span class="emoji">🎲</span><b>Campuran</b><span>Semua level diacak jadi satu</span><span class="stars">★★★</span>
+        </button>
+        <button class="diff-card" data-diff="custom">
+          <span class="emoji">⚙️</span><b>Kustom</b><span>Atur sendiri level, materi &amp; waktunya</span><span class="stars">✦ ✦ ✦</span>
+        </button>
+      </div>
+
+      <!-- PANEL KUSTOM -->
+      <div class="custom-panel hidden" id="customPanel">
+        <h3>⚙️ Pengaturan Kustom Kamu</h3>
+        <p class="hint" style="margin-bottom:0">Centang level yang ingin dimasukkan, pilih kategori materi, lalu tentukan waktu per soal.</p>
+        <div class="custom-grid">
+          <div class="field">
+            <label>Level yang dimasukkan</label>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="1" checked> 🌱 Mudah</label>
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="2" checked> 🔥 Sedang</label>
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="3" checked> 👑 Sulit</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Waktu per soal</label>
+            <select id="timeSelectCustom">
+              <option value="10">⏱️ 10 detik — Kilat!</option>
+              <option value="15">⏱️ 15 detik — Menantang</option>
+              <option value="20" selected>⏱️ 20 detik — Normal</option>
+              <option value="30">⏱️ 30 detik — Santai</option>
+              <option value="45">⏱️ 45 detik — Sangat santai</option>
+              <option value="0">♾️ Tanpa timer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Kategori materi (kosong = semua)</label>
+            <div class="chips" id="catChips">
+              <button type="button" class="chip" data-cat="Peraturan">📜 Peraturan</button>
+              <button type="button" class="chip" data-cat="Teknik Dasar">⚽ Teknik Dasar</button>
+              <button type="button" class="chip" data-cat="Latihan & Fisik">🏃 Latihan &amp; Fisik</button>
+              <button type="button" class="chip" data-cat="Strategi & Posisi">🧠 Strategi &amp; Posisi</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Mode quiz</label>
+            <select id="modeSelect">
+              <option value="latihan" selected>🏃 Mode Latihan — pembahasan langsung setelah menjawab</option>
+              <option value="ujian">📝 Mode Ujian — pembahasan hanya di akhir</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card">
+        <h2><span class="ic">📋</span> Pengaturan Quiz</h2>
+        <p class="hint">Jumlah soal dan waktu menjawab untuk mode preset.</p>
+        <div class="rowline">
+          <label style="font-weight:800;font-size:14.5px">Jumlah soal</label>
+          <span class="range-val"><span id="qCountVal">10</span> soal</span>
+        </div>
+        <input type="range" id="qCount" min="5" max="20" step="1" value="10">
+        <div class="field" style="margin-top:14px">
+          <label>Waktu per soal (preset)</label>
+          <select id="timeSelect">
+            <option value="10">⏱️ 10 detik</option>
+            <option value="15">⏱️ 15 detik</option>
+            <option value="20" selected>⏱️ 20 detik</option>
+            <option value="30">⏱️ 30 detik</option>
+            <option value="0">♾️ Tanpa timer</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Mode quiz</label>
+          <select id="modeSelectPreset">
+            <option value="latihan" selected>🏃 Mode Latihan — ada pembahasan langsung</option>
+            <option value="ujian">📝 Mode Ujian — pembahasan di akhir saja</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ic">🎧</span> Suara &amp; Musik</h2>
+        <p class="hint">Efek suara jawaban dan musik latar saat bermain.</p>
+        <div class="sound-row">
+          <div class="sound-info"><b>🔊 Efek Suara</b><span>Bunyi klik, benar, salah &amp; selesai</span></div>
+          <label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider-ui"></span></label>
+        </div>
+        <div class="sound-row">
+          <div class="sound-info"><b>🎵 Musik Latar</b><span>🎹 Piano • 🎸 Gitar • 🥁 Drum • 🎸 Bass — Stereo Master</span></div>
+          <label class="switch"><input type="checkbox" id="musicToggle" checked><span class="slider-ui"></span></label>
+        </div>
+        <div class="vol-row">
+          <label for="musicVol">🎚️ Volume musik</label>
+          <input type="range" id="musicVol" min="0" max="100" value="35" style="flex:1">
+          <span class="range-val" id="musicVolVal" style="font-size:14px">35%</span>
+        </div>
+        <div class="vol-row">
+          <label for="stereoWidth">🔊 Stereo Width</label>
+          <input type="range" id="stereoWidth" min="0" max="100" value="80" style="flex:1">
+          <span class="range-val" id="stereoWidthVal" style="font-size:14px">80%</span>
+        </div>
+        <button class="btn-small" id="testSoundBtn">🔊 Tes Suara &amp; Musik</button>
+      </div>
+    </div>
+
+    <button class="btn-start" id="startBtn">⚽ Mulai Quiz Sekarang!</button>
+
+    <div class="howto">
+      <div class="item"><b>🎯</b>Pilih kesulitan — preset atau kustom sesuai kemampuanmu</div>
+      <div class="item"><b>⏱️</b>Jawab cepat sebelum waktu habis untuk bonus poin</div>
+      <div class="item"><b>🔥</b>Jawaban benar beruntun membuat streak dan poin naik</div>
+      <div class="item"><b>🏆</b>Kumpulkan skor tertinggi dan rebut gelar MVP Futsal</div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="quizScreen" class="hidden">
+    <div class="quiz-top">
+      <span class="stat-pill">Soal <span id="qNow">1</span>/<span id="qTotal">10</span></span>
+      <span class="stat-pill score">⭐ <span id="scoreVal">0</span></span>
+      <span class="stat-pill streak">🔥 Streak <span id="streakVal">0</span></span>
+      <button class="icon-btn" id="quitBtn" title="Keluar ke menu utama">🏠</button>
+      <button class="icon-btn" id="quizMusicBtn" title="Musik on/off">🎵</button>
+      <button class="icon-btn" id="quizSoundBtn" title="Suara on/off">🔊</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
+
+    <div class="card">
+      <div class="q-meta">
+        <span class="tag tag-cat" id="qCat">Peraturan</span>
+        <span class="tag tag-diff" id="qDiff">★★☆ Sedang</span>
+        <span class="tag tag-time" id="qTime">⏱️ 20s</span>
+      </div>
+      <p class="question" id="qText"></p>
+      <div class="answers" id="answers"></div>
+      <div class="explain" id="explainBox"></div>
+      <button class="btn-next" id="nextBtn">Soal Berikutnya ➜</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULT ================= -->
+  <div id="resultScreen" class="hidden">
+    <div class="card">
+      <div class="result-hero">
+        <span class="trophy" id="trophyEmoji">🏆</span>
+        <div class="grade" id="gradeTitle">MVP Futsal!</div>
+        <p class="grade-sub" id="gradeSub"></p>
+      </div>
+      <div class="result-stats">
+        <div class="rstat"><b id="rScore">0</b><span>Skor Akhir</span></div>
+        <div class="rstat"><b id="rCorrect">0/0</b><span>Jawaban Benar</span></div>
+        <div class="rstat"><b id="rAcc">0%</b><span>Akurasi</span></div>
+        <div class="rstat"><b id="rStreak">0</b><span>Streak Terbaik 🔥</span></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-start" id="retryBtn" style="margin-top:0">🔁 Main Lagi</button>
+        <button class="btn-ghost" id="homeBtn">🏠 Ubah Pengaturan</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📖</span> Pembahasan Jawaban</h2>
+      <p class="hint">Pelajari kembali setiap soal agar makin paham futsal dan latihan.</p>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <footer>⚽ Quiz Futsal dan Latihan — dibuat untuk belajar sambil bermain. Selamat berlatih, calon MVP! 🏆</footer>
+</div>
+
+<script src="assets/js/bank.js"></script>
+<script src="assets/js/audio.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
