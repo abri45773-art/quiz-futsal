@@ -19,7 +19,7 @@ Quiz interaktif berbahasa Indonesia untuk belajar **futsal**: peraturan, teknik 
 | 🔥 **Streak & bonus poin** | Benar beruntun menambah poin; jawab cepat dapat bonus waktu |
 | 📊 **Hasil lengkap** | Skor akhir, jumlah benar, akurasi, streak terbaik, dan rekap pembahasan semua soal |
 | 🎧 **Efek suara** | Klik, benar, salah, tick timer, dan suara selesai (Web Audio API) |
-| 🎵 **Musik latar orisinal** | Piano, gitar stereo double-track, bass, dan drum — lewat reverb, delay, dan limiter |
+| 🎵 **Musik latar orisinal** | Melodi dan bass sintetis yang ringan; nonaktif secara bawaan |
 | 🎚️ **Kontrol audio** | Toggle efek suara & musik, volume musik, dan lebar stereo (0–100%) |
 | 📱 **Responsif** | Tampilan rapi dari layar HP sampai desktop |
 | 🔒 **Aman** | Semua teks soal dirender sebagai teks (bukan HTML), input pengguna disanitasi whitelist/clamp |
@@ -31,7 +31,7 @@ Quiz interaktif berbahasa Indonesia untuk belajar **futsal**: peraturan, teknik 
 ### Opsi 1 — Buka langsung (paling cepat)
 Klik dua kali `index.html`. Semua fitur berjalan tanpa server.
 
-> Jika musik tidak berbunyi, klik sekali di halaman dulu — browser modern baru mengizinkan audio setelah ada interaksi pengguna.
+> Untuk mendengarkan musik, aktifkan Musik Latar terlebih dahulu; klik sekali di halaman jika belum berbunyi — browser modern baru mengizinkan audio setelah ada interaksi pengguna.
 
 ### Opsi 2 — Lewat server lokal (disarankan)
 ```bash
@@ -143,7 +143,7 @@ Aturan validasi (soal tidak valid otomatis diabaikan):
 
 ## 🎵 Catatan Audio
 
-Semua suara dibuat **programatik** dengan Web Audio API — tidak ada file audio eksternal, sehingga proyek tetap ringan dan bebas masalah lisensi. Musik latar adalah instrumental orisinal (progresi Em–C–G–D, 84 BPM) berisi piano, gitar stereo double-track, bass gitar, dan drum lengkap, diproses lewat reverb convolution, delay dotted-eighth, dan compressor/limiter sebagai mastering.
+Semua suara dibuat **programatik** dengan Web Audio API — tidak ada file audio eksternal, sehingga proyek tetap ringan dan bebas masalah lisensi. Musik latar menggunakan melodi dan bass sintetis sederhana (84 BPM), tanpa efek berat. Musik dijeda saat tab tidak terlihat dan dilanjutkan saat kembali jika masih aktif.
 
 Bila browser tidak mendukung Web Audio, quiz **tetap berjalan normal** tanpa suara.
 
