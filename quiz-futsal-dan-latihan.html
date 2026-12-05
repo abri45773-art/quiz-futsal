@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Quiz Futsal dan Latihan</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#06231a; --bg2:#0b3d2c; --card:#0e2f23e6; --line:#ffffff22;
+    --yellow:#ffd60a; --yellow2:#ffb703; --green:#00e676; --green2:#00c853;
+    --red:#ff5252; --blue:#40c4ff; --text:#f4fff8; --muted:#a8c8b8;
+    --radius:20px;
+  }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, #12b76a55, transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, #ffd60a33, transparent 55%),
+      linear-gradient(160deg,var(--bg) 0%,var(--bg2) 55%,#052018 100%);
+    color:var(--text); min-height:100vh; padding:18px 14px 48px;
+    overflow-x:hidden;
+  }
+  /* Garis lapangan dekoratif */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.10;
+    background:
+      radial-gradient(circle at 50% 38%, transparent 118px, #fff 120px, transparent 123px),
+      linear-gradient(#fff 2px, transparent 2px);
+    background-size:100% 100%, 100% 120px;
+  }
+  .wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
+  .hidden{display:none!important}
+
+  /* ---------- HEADER ---------- */
+  header{text-align:center;padding:14px 8px 6px}
+  .badge{
+    display:inline-flex;gap:8px;align-items:center;background:#ffd60a;color:#06301f;
+    font-weight:900;letter-spacing:2px;font-size:12px;padding:7px 16px;border-radius:999px;
+    text-transform:uppercase;box-shadow:0 6px 20px #ffd60a44;
+  }
+  h1{font-size:clamp(32px,6vw,56px);line-height:1.05;font-weight:950;margin:14px 0 8px;text-transform:uppercase}
+  h1 .accent{color:var(--yellow);text-shadow:0 4px 0 #00000033}
+  .subtitle{color:var(--muted);font-size:clamp(14px,2.4vw,17px);max-width:640px;margin:0 auto;line-height:1.55}
+  .ball{font-size:44px;display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(18deg)}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin-top:18px;backdrop-filter:blur(8px);
+    box-shadow:0 18px 40px #00000055;
+  }
+  .card h2{font-size:19px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  .card h2 .ic{font-size:24px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:14px}
+
+  /* ---------- DIFFICULTY ---------- */
+  .diff-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:640px){.diff-grid{grid-template-columns:repeat(2,1fr)} .diff-grid .diff-card:last-child{grid-column:span 2}}
+  .diff-card{
+    border:2px solid var(--line);background:#ffffff0d;color:var(--text);border-radius:16px;
+    padding:14px 8px;cursor:pointer;text-align:center;transition:.18s;font-family:inherit;
+  }
+  .diff-card:hover{transform:translateY(-2px);border-color:#ffffff55}
+  .diff-card .emoji{font-size:26px;display:block;margin-bottom:6px}
+  .diff-card b{display:block;font-size:15px}
+  .diff-card span{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.35}
+  .diff-card .stars{color:var(--yellow);letter-spacing:2px;font-size:13px;margin-top:6px;display:block}
+  .diff-card.active{border-color:var(--yellow);background:#ffd60a1f;box-shadow:0 0 0 3px #ffd60a33,0 10px 24px #00000044}
+  .diff-card.active span{color:#ffe98a}
+
+  /* ---------- CUSTOM PANEL ---------- */
+  .custom-panel{
+    margin-top:16px;border:2px dashed #ffd60a66;background:#ffd60a0d;border-radius:16px;
+    padding:18px;animation:fadeIn .3s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .custom-panel h3{font-size:16px;color:var(--yellow);margin-bottom:4px}
+  .custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  @media(max-width:640px){.custom-grid{grid-template-columns:1fr}}
+  .field label{font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#ffffff10;color:var(--text);padding:8px 14px;
+    border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:700;transition:.15s;font-family:inherit;
+  }
+  .chip:hover{border-color:#fff8}
+  .chip.on{background:var(--green2);border-color:var(--green);color:#fff;box-shadow:0 4px 14px #00c85355}
+  .check-row{display:flex;gap:8px;flex-wrap:wrap}
+  .check-item{
+    display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#ffffff10;
+    padding:9px 13px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700;
+  }
+  .check-item input{accent-color:var(--green2);width:17px;height:17px;cursor:pointer}
+  select{
+    width:100%;background:#0b3527;color:var(--text);border:1.5px solid var(--line);border-radius:12px;
+    padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+  }
+  select:focus{outline:2px solid var(--yellow)}
+  input[type=range]{width:100%;accent-color:var(--yellow);height:28px;cursor:pointer}
+  .range-val{font-weight:900;color:var(--yellow);font-size:16px}
+
+  /* ---------- MAIN SETTINGS ---------- */
+  .settings-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+  @media(max-width:720px){.settings-grid{grid-template-columns:1fr}}
+  .rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+
+  /* ---------- SOUND CONTROLS ---------- */
+  .sound-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .sound-row:last-of-type{border-bottom:none}
+  .sound-info b{font-size:15px;display:block}
+  .sound-info span{font-size:12.5px;color:var(--muted)}
+  .switch{position:relative;width:56px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider-ui{position:absolute;inset:0;background:#ffffff2a;border-radius:999px;cursor:pointer;transition:.2s;border:1.5px solid var(--line)}
+  .slider-ui::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:4px;transition:.2s}
+  .switch input:checked + .slider-ui{background:var(--green2);border-color:var(--green)}
+  .switch input:checked + .slider-ui::before{transform:translateX(26px)}
+  .vol-row{display:flex;align-items:center;gap:10px;padding-top:12px}
+  .vol-row label{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .btn-small{
+    background:#ffffff14;border:1.5px solid var(--line);color:var(--text);border-radius:12px;
+    padding:10px 14px;font-weight:800;cursor:pointer;font-size:13.5px;transition:.15s;font-family:inherit;width:100%;margin-top:12px;
+  }
+  .btn-small:hover{background:#ffffff26;border-color:var(--yellow)}
+
+  .btn-start{
+    width:100%;margin-top:20px;background:linear-gradient(180deg,#ffe14d,var(--yellow2));
+    color:#06301f;border:none;border-radius:18px;padding:18px;font-size:clamp(18px,3vw,23px);
+    font-weight:950;cursor:pointer;text-transform:uppercase;letter-spacing:1px;font-family:inherit;
+    box-shadow:0 8px 0 #b97e00,0 18px 34px #00000066;transition:.12s;
+  }
+  .btn-start:hover{transform:translateY(-2px);box-shadow:0 10px 0 #b97e00,0 22px 38px #00000066}
+  .btn-start:active{transform:translateY(5px);box-shadow:0 3px 0 #b97e00}
+  .btn-ghost{
+    background:#ffffff12;border:1.5px solid var(--line);color:var(--text);border-radius:14px;
+    padding:14px 20px;font-weight:800;cursor:pointer;font-size:15px;transition:.15s;font-family:inherit;
+  }
+  .btn-ghost:hover{background:#ffffff24;border-color:#fff9}
+
+  .howto{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  @media(max-width:720px){.howto{grid-template-columns:repeat(2,1fr)}}
+  .howto .item{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .howto .item b{display:block;color:var(--text);font-size:20px;margin-bottom:4px}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .stat-pill{background:#ffffff12;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:900;font-size:14px}
+  .stat-pill.score{color:var(--yellow)}
+  .stat-pill.streak{color:#ffab40}
+  .icon-btn{
+    margin-left:auto;background:#ffffff14;border:1.5px solid var(--line);color:var(--text);
+    width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--yellow);transform:scale(1.07)}
+  .icon-btn + .icon-btn{margin-left:0}
+  .icon-btn.off{opacity:.45;filter:grayscale(1)}
+
+  .progress-track{height:12px;background:#ffffff1a;border-radius:999px;overflow:hidden;margin-top:16px;border:1px solid var(--line)}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--green2),var(--yellow));border-radius:999px;transition:width .4s ease}
+  .timer-track{height:10px;background:#ffffff14;border-radius:999px;overflow:hidden;margin-top:8px}
+  .timer-fill{height:100%;width:100%;background:var(--blue);border-radius:999px;transition:width .1s linear}
+  .timer-fill.danger{background:var(--red);animation:pulse .5s infinite alternate}
+  @keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+
+  .q-meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px;align-items:center}
+  .tag{font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;letter-spacing:.5px}
+  .tag-cat{background:#00c85326;color:#69f0ae;border:1px solid #00c85366}
+  .tag-diff{background:#ffd60a26;color:#ffe57a;border:1px solid #ffd60a66}
+  .tag-time{margin-left:auto;background:#40c4ff22;color:#81d4fa;border:1px solid #40c4ff55;font-variant-numeric:tabular-nums}
+  .question{font-size:clamp(19px,3.4vw,26px);font-weight:850;line-height:1.45;margin-bottom:20px}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.answers{grid-template-columns:1fr}}
+  .ans-btn{
+    display:flex;align-items:center;gap:12px;text-align:left;background:#ffffff0e;color:var(--text);
+    border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font-size:16px;
+    font-weight:700;line-height:1.4;transition:.15s;font-family:inherit;
+  }
+  .ans-btn:hover:not(:disabled){border-color:var(--yellow);background:#ffd60a14;transform:translateY(-2px)}
+  .ans-btn .letter{
+    flex-shrink:0;width:36px;height:36px;border-radius:50%;background:#ffffff22;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:950;font-size:15px;
+  }
+  .ans-btn.correct{border-color:var(--green);background:#00c85330;animation:pop .35s ease}
+  .ans-btn.correct .letter{background:var(--green2)}
+  .ans-btn.wrong{border-color:var(--red);background:#ff52522e;animation:shake .4s ease}
+  .ans-btn.wrong .letter{background:var(--red)}
+  .ans-btn:disabled{cursor:default}
+  .ans-btn.dim{opacity:.45}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+  .explain{
+    margin-top:16px;border-radius:16px;padding:16px 18px;line-height:1.6;font-size:15px;
+    border:1.5px solid;display:none;
+  }
+  .explain.show{display:block;animation:fadeIn .3s ease}
+  .explain.good{background:#00c8531c;border-color:#00c85377}
+  .explain.bad{background:#ff52521c;border-color:#ff525277}
+  .explain b.title{display:block;margin-bottom:4px;font-size:16px}
+  .points-float{color:var(--yellow);font-weight:950}
+  .btn-next{
+    width:100%;margin-top:18px;background:linear-gradient(180deg,#3dff8e,var(--green2));color:#03301a;
+    border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:950;cursor:pointer;
+    font-family:inherit;box-shadow:0 6px 0 #007a33;transition:.12s;display:none;
+  }
+  .btn-next.show{display:block;animation:fadeIn .3s ease}
+  .btn-next:active{transform:translateY(4px);box-shadow:0 2px 0 #007a33}
+
+  /* ---------- RESULT ---------- */
+  .result-hero{text-align:center;padding:10px 0 4px}
+  .trophy{font-size:74px;display:inline-block;animation:bounce 1.8s ease-in-out infinite}
+  .grade{font-size:clamp(24px,4.5vw,36px);font-weight:950;margin:8px 0 4px;text-transform:uppercase}
+  .grade-sub{color:var(--muted);line-height:1.5}
+  .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  @media(max-width:640px){.result-stats{grid-template-columns:repeat(2,1fr)}}
+  .rstat{background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center}
+  .rstat b{font-size:clamp(20px,4vw,28px);display:block;color:var(--yellow)}
+  .rstat span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .result-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  @media(max-width:560px){.result-btns{grid-template-columns:1fr}}
+  .review-item{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;background:#ffffff08;line-height:1.55;font-size:14.5px}
+  .review-item .rq{font-weight:800;margin-bottom:5px}
+  .review-item .ok{color:#69f0ae;font-weight:800}
+  .review-item .no{color:#ff8a80;font-weight:800}
+  .review-item .rexp{color:var(--muted);font-size:13.5px;margin-top:4px}
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:99;
+    background:#ffd60a;color:#06301f;font-weight:800;font-size:14.5px;line-height:1.45;
+    padding:14px 20px;border-radius:14px;max-width:min(92vw,560px);text-align:center;
+    box-shadow:0 14px 34px #00000088;opacity:0;transition:.35s ease;pointer-events:none;
+  }
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <div id="homeScreen">
+    <header>
+      <span class="badge">⚽ Quiz Olahraga • Futsal</span>
+      <h1>Quiz <span class="accent">Futsal</span><br>dan Latihan 🏃</h1>
+      <p class="subtitle">Uji pengetahuanmu tentang peraturan futsal, teknik dasar, posisi &amp; strategi, sampai latihan fisik. Atur sendiri tingkat kesulitannya, nyalakan musiknya, dan jadilah MVP!</p>
+    </header>
+
+    <div class="card">
+      <h2><span class="ic">🎯</span> Pilih Tingkat Kesulitan</h2>
+      <p class="hint">Pilih preset cepat, atau pilih <b style="color:#ffd60a">Kustom</b> untuk mengatur level, kategori, jumlah soal, dan waktu sendiri.</p>
+      <div class="diff-grid" id="diffGrid">
+        <button class="diff-card" data-diff="easy">
+          <span class="emoji">🌱</span><b>Mudah</b><span>Untuk pemula yang baru belajar futsal</span><span class="stars">★☆☆</span>
+        </button>
+        <button class="diff-card active" data-diff="medium">
+          <span class="emoji">🔥</span><b>Sedang</b><span>Seimbang, cocok untuk latihan rutin</span><span class="stars">★★☆</span>
+        </button>
+        <button class="diff-card" data-diff="hard">
+          <span class="emoji">👑</span><b>Sulit</b><span>Khusus pemain &amp; pelatih berpengalaman</span><span class="stars">★★★</span>
+        </button>
+        <button class="diff-card" data-diff="mixed">
+          <span class="emoji">🎲</span><b>Campuran</b><span>Semua level diacak jadi satu</span><span class="stars">★★★</span>
+        </button>
+        <button class="diff-card" data-diff="custom">
+          <span class="emoji">⚙️</span><b>Kustom</b><span>Atur sendiri level, materi &amp; waktunya</span><span class="stars">✦ ✦ ✦</span>
+        </button>
+      </div>
+
+      <!-- PANEL KUSTOM -->
+      <div class="custom-panel hidden" id="customPanel">
+        <h3>⚙️ Pengaturan Kustom Kamu</h3>
+        <p class="hint" style="margin-bottom:0">Centang level yang ingin dimasukkan, pilih kategori materi, lalu tentukan waktu per soal.</p>
+        <div class="custom-grid">
+          <div class="field">
+            <label>Level yang dimasukkan</label>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="1" checked> 🌱 Mudah</label>
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="2" checked> 🔥 Sedang</label>
+              <label class="check-item"><input type="checkbox" class="lvl-check" value="3" checked> 👑 Sulit</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Waktu per soal</label>
+            <select id="timeSelectCustom">
+              <option value="10">⏱️ 10 detik — Kilat!</option>
+              <option value="15">⏱️ 15 detik — Menantang</option>
+              <option value="20" selected>⏱️ 20 detik — Normal</option>
+              <option value="30">⏱️ 30 detik — Santai</option>
+              <option value="45">⏱️ 45 detik — Sangat santai</option>
+              <option value="0">♾️ Tanpa timer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Kategori materi (kosong = semua)</label>
+            <div class="chips" id="catChips">
+              <button type="button" class="chip" data-cat="Peraturan">📜 Peraturan</button>
+              <button type="button" class="chip" data-cat="Teknik Dasar">⚽ Teknik Dasar</button>
+              <button type="button" class="chip" data-cat="Latihan & Fisik">🏃 Latihan &amp; Fisik</button>
+              <button type="button" class="chip" data-cat="Strategi & Posisi">🧠 Strategi &amp; Posisi</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Mode quiz</label>
+            <select id="modeSelect">
+              <option value="latihan" selected>🏃 Mode Latihan — pembahasan langsung setelah menjawab</option>
+              <option value="ujian">📝 Mode Ujian — pembahasan hanya di akhir</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card">
+        <h2><span class="ic">📋</span> Pengaturan Quiz</h2>
+        <p class="hint">Jumlah soal dan waktu menjawab untuk mode preset.</p>
+        <div class="rowline">
+          <label style="font-weight:800;font-size:14.5px">Jumlah soal</label>
+          <span class="range-val"><span id="qCountVal">10</span> soal</span>
+        </div>
+        <input type="range" id="qCount" min="5" max="20" step="1" value="10">
+        <div class="field" style="margin-top:14px">
+          <label>Waktu per soal (preset)</label>
+          <select id="timeSelect">
+            <option value="10">⏱️ 10 detik</option>
+            <option value="15">⏱️ 15 detik</option>
+            <option value="20" selected>⏱️ 20 detik</option>
+            <option value="30">⏱️ 30 detik</option>
+            <option value="0">♾️ Tanpa timer</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Mode quiz</label>
+          <select id="modeSelectPreset">
+            <option value="latihan" selected>🏃 Mode Latihan — ada pembahasan langsung</option>
+            <option value="ujian">📝 Mode Ujian — pembahasan di akhir saja</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ic">🎧</span> Suara &amp; Musik</h2>
+        <p class="hint">Efek suara jawaban dan musik latar saat bermain.</p>
+        <div class="sound-row">
+          <div class="sound-info"><b>🔊 Efek Suara</b><span>Bunyi klik, benar, salah &amp; selesai</span></div>
+          <label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider-ui"></span></label>
+        </div>
+        <div class="sound-row">
+          <div class="sound-info"><b>🎵 Musik Latar</b><span>🎹 Piano • 🎸 Gitar • 🥁 Drum • 🎸 Bass — Stereo Master</span></div>
+          <label class="switch"><input type="checkbox" id="musicToggle" checked><span class="slider-ui"></span></label>
+        </div>
+        <div class="vol-row">
+          <label for="musicVol">🎚️ Volume musik</label>
+          <input type="range" id="musicVol" min="0" max="100" value="35" style="flex:1">
+          <span class="range-val" id="musicVolVal" style="font-size:14px">35%</span>
+        </div>
+        <div class="vol-row">
+          <label for="stereoWidth">🔊 Stereo Width</label>
+          <input type="range" id="stereoWidth" min="0" max="100" value="80" style="flex:1">
+          <span class="range-val" id="stereoWidthVal" style="font-size:14px">80%</span>
+        </div>
+        <button class="btn-small" id="testSoundBtn">🔊 Tes Suara &amp; Musik</button>
+      </div>
+    </div>
+
+    <button class="btn-start" id="startBtn">⚽ Mulai Quiz Sekarang!</button>
+
+    <div class="howto">
+      <div class="item"><b>🎯</b>Pilih kesulitan — preset atau kustom sesuai kemampuanmu</div>
+      <div class="item"><b>⏱️</b>Jawab cepat sebelum waktu habis untuk bonus poin</div>
+      <div class="item"><b>🔥</b>Jawaban benar beruntun membuat streak dan poin naik</div>
+      <div class="item"><b>🏆</b>Kumpulkan skor tertinggi dan rebut gelar MVP Futsal</div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="quizScreen" class="hidden">
+    <div class="quiz-top">
+      <span class="stat-pill">Soal <span id="qNow">1</span>/<span id="qTotal">10</span></span>
+      <span class="stat-pill score">⭐ <span id="scoreVal">0</span></span>
+      <span class="stat-pill streak">🔥 Streak <span id="streakVal">0</span></span>
+      <button class="icon-btn" id="quitBtn" title="Keluar ke menu utama">🏠</button>
+      <button class="icon-btn" id="quizMusicBtn" title="Musik on/off">🎵</button>
+      <button class="icon-btn" id="quizSoundBtn" title="Suara on/off">🔊</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
+
+    <div class="card">
+      <div class="q-meta">
+        <span class="tag tag-cat" id="qCat">Peraturan</span>
+        <span class="tag tag-diff" id="qDiff">★★☆ Sedang</span>
+        <span class="tag tag-time" id="qTime">⏱️ 20s</span>
+      </div>
+      <p class="question" id="qText"></p>
+      <div class="answers" id="answers"></div>
+      <div class="explain" id="explainBox"></div>
+      <button class="btn-next" id="nextBtn">Soal Berikutnya ➜</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULT ================= -->
+  <div id="resultScreen" class="hidden">
+    <div class="card">
+      <div class="result-hero">
+        <span class="trophy" id="trophyEmoji">🏆</span>
+        <div class="grade" id="gradeTitle">MVP Futsal!</div>
+        <p class="grade-sub" id="gradeSub"></p>
+      </div>
+      <div class="result-stats">
+        <div class="rstat"><b id="rScore">0</b><span>Skor Akhir</span></div>
+        <div class="rstat"><b id="rCorrect">0/0</b><span>Jawaban Benar</span></div>
+        <div class="rstat"><b id="rAcc">0%</b><span>Akurasi</span></div>
+        <div class="rstat"><b id="rStreak">0</b><span>Streak Terbaik 🔥</span></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-start" id="retryBtn" style="margin-top:0">🔁 Main Lagi</button>
+        <button class="btn-ghost" id="homeBtn">🏠 Ubah Pengaturan</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📖</span> Pembahasan Jawaban</h2>
+      <p class="hint">Pelajari kembali setiap soal agar makin paham futsal dan latihan.</p>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <footer>⚽ Quiz Futsal dan Latihan — dibuat untuk belajar sambil bermain. Selamat berlatih, calon MVP! 🏆</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= BANK SOAL ================= */
+const BANK = [
+  /* ===== MUDAH (1) ===== */
+  {cat:"Peraturan",diff:1,q:"Berapa jumlah pemain satu tim futsal yang bermain di lapangan pada satu waktu?",opts:["5 pemain","6 pemain","7 pemain","11 pemain"],ans:0,exp:"Satu tim futsal bermain dengan 5 pemain di lapangan, termasuk 1 kiper."},
+  {cat:"Peraturan",diff:1,q:"Berapa lama waktu normal satu pertandingan futsal dewasa?",opts:["2 babak x 20 menit","2 babak x 30 menit","2 babak x 45 menit","4 quarter x 10 menit"],ans:0,exp:"Pertandingan futsal normal berlangsung 2 babak, masing-masing 20 menit waktu bersih."},
+  {cat:"Teknik Dasar",diff:1,q:"Mengoper bola kepada teman satu tim disebut...",opts:["Passing","Shooting","Dribbling","Tackling"],ans:0,exp:"Passing adalah teknik mengoper bola ke teman agar tim bisa membangun serangan."},
+  {cat:"Strategi & Posisi",diff:1,q:"Pemain yang bertugas menjaga gawang dan menghentikan tembakan lawan disebut...",opts:["Kiper","Pivot","Flank","Anchor"],ans:0,exp:"Kiper adalah penjaga gawang, satu-satunya pemain yang boleh menggunakan tangan di area penalti."},
+  {cat:"Latihan & Fisik",diff:1,q:"Kegiatan yang dilakukan sebelum latihan untuk menyiapkan tubuh disebut...",opts:["Pemanasan (warming up)","Pendinginan","Istirahat","Evaluasi"],ans:0,exp:"Pemanasan meningkatkan denyut jantung dan suhu otot sehingga tubuh siap berlatih dan terhindar dari cedera."},
+  {cat:"Teknik Dasar",diff:1,q:"Menggiring bola sambil bergerak melewati lawan disebut...",opts:["Dribbling","Passing","Heading","Kick-in"],ans:0,exp:"Dribbling adalah membawa bola dengan sentuhan kaki berulang sambil bergerak."},
+  {cat:"Peraturan",diff:1,q:"Tendangan yang diberikan setelah bola keluar melewati garis samping disebut...",opts:["Kick-in","Tendangan sudut","Goal kick","Penalty"],ans:0,exp:"Dalam futsal bola keluar di garis samping dimainkan kembali dengan kick-in (tendangan ke dalam), bukan lemparan."},
+  {cat:"Latihan & Fisik",diff:1,q:"Lari bolak-balik jarak pendek untuk melatih kelincahan dan kecepatan reaksi disebut...",opts:["Shuttle run","Jogging santai","Lari jarak jauh","Jalan cepat"],ans:0,exp:"Shuttle run melatih perubahan arah, kelincahan, dan kecepatan — sangat penting dalam futsal."},
+  {cat:"Teknik Dasar",diff:1,q:"Bagian kaki yang paling sering digunakan untuk passing pendek yang akurat adalah...",opts:["Kaki bagian dalam","Tumit","Lutut","Punggung kaki"],ans:0,exp:"Kaki bagian dalam memberi permukaan luas sehingga passing pendek menjadi akurat dan terkontrol."},
+  {cat:"Peraturan",diff:1,q:"Jika bola melewati garis gawang terakhir disentuh pemain bertahan, tendangannya adalah...",opts:["Tendangan sudut (corner kick)","Kick-in","Goal kick","Penalty"],ans:0,exp:"Bola yang terakhir disentuh pemain bertahan melewati garis gawang menghasilkan tendangan sudut bagi tim penyerang."},
+  {cat:"Latihan & Fisik",diff:1,q:"Setelah latihan selesai, kegiatan yang tepat untuk mengembalikan tubuh ke kondisi tenang adalah...",opts:["Pendinginan (cooling down)","Langsung pulang","Minum soda","Tidur di lapangan"],ans:0,exp:"Pendinginan membantu menurunkan denyut jantung secara bertahap dan mengurangi pegal otot."},
+  {cat:"Strategi & Posisi",diff:1,q:"Pemain penyerang yang menjadi target umpan di depan gawang lawan disebut...",opts:["Pivot","Kiper","Anchor","Libero"],ans:0,exp:"Pivot adalah ujung tombak futsal yang menahan bola dengan membelakangi gawang dan menjadi titik serangan."},
+
+  /* ===== SEDANG (2) ===== */
+  {cat:"Peraturan",diff:2,q:"Apakah futsal menggunakan aturan offside seperti sepak bola?",opts:["Tidak, futsal tidak mengenal offside","Ya, sama seperti sepak bola","Hanya di babak kedua","Hanya untuk kiper"],ans:0,exp:"Futsal tidak mengenal offside karena lapangan kecil dan permainan mengalir cepat."},
+  {cat:"Peraturan",diff:2,q:"Tendangan penalti pertama dalam futsal diambil dari jarak...",opts:["6 meter dari gawang","12 meter dari gawang","9 meter dari gawang","5 meter dari gawang"],ans:0,exp:"Titik penalti futsal berada 6 meter dari garis gawang."},
+  {cat:"Teknik Dasar",diff:2,q:"Untuk menendang bola dengan keras dan terarah ke gawang, bagian kaki yang digunakan adalah...",opts:["Punggung kaki","Tumit","Ujung jari kaki","Betis"],ans:0,exp:"Punggung kaki (instep) memberi tenaga besar dan arah yang baik untuk shooting."},
+  {cat:"Latihan & Fisik",diff:2,q:"Latihan lari cepat yang diselang istirahat singkat berulang-ulang untuk melatih daya tahan disebut...",opts:["Latihan interval","Peregangan statis","Latihan keseimbangan","Fartlek santai"],ans:0,exp:"Interval training melatih daya tahan jantung-paru sesuai karakter futsal yang penuh sprint berulang."},
+  {cat:"Strategi & Posisi",diff:2,q:"Formasi futsal 3-1 artinya...",opts:["3 pemain belakang/tengah dan 1 pivot di depan","3 kiper dan 1 penyerang","1 kiper, 3 pivot, 1 flank","3 pemain cadangan dan 1 inti"],ans:0,exp:"Formasi ditulis tanpa kiper: 3-1 berarti tiga pemain di belakang dan satu pivot sebagai target di depan."},
+  {cat:"Peraturan",diff:2,q:"Sifat pergantian pemain dalam futsal adalah...",opts:["Bebas bergantian (flying substitution) di area khusus","Hanya 3 kali dalam satu pertandingan","Hanya saat bola mati","Hanya di babak pertama"],ans:0,exp:"Futsal memakai pergantian bebas: pemain keluar-masuk dari area pergantian tanpa menunggu bola mati."},
+  {cat:"Teknik Dasar",diff:2,q:"Gerakan memutar badan untuk melewati lawan sambil melindungi bola disebut...",opts:["Turning / melindungi bola","Heel pass","Rabona","Backheel flick"],ans:0,exp:"Turning dilakukan dengan memutar badan menghadap lawan sambil bola tetap terlindungi dari jangkauan lawan."},
+  {cat:"Latihan & Fisik",diff:2,q:"Latihan melompat-lompat eksplosif untuk melatih daya ledak otot kaki disebut...",opts:["Plyometric","Peregangan","Latihan fleksibilitas","Yoga"],ans:0,exp:"Latihan plyometric seperti box jump dan lompat jauh melatih power otot tungkai."},
+  {cat:"Strategi & Posisi",diff:2,q:"Anchor dalam futsal umumnya bertugas sebagai...",opts:["Pemain bertahan paling belakang yang mengatur ritme","Penyerang tercepat di sayap","Cadangan kiper","Wasit cadangan"],ans:0,exp:"Anchor adalah bek terakhir di depan kiper yang menjaga pertahanan dan memulai serangan dari belakang."},
+  {cat:"Peraturan",diff:2,q:"Berapa jarak minimal pemain lawan dari bola saat tendangan bebas futsal?",opts:["5 meter","3 meter","9 meter","1 meter"],ans:0,exp:"Pemain lawan harus berjarak minimal 5 meter dari bola pada tendangan bebas."},
+  {cat:"Teknik Dasar",diff:2,q:"Saat menerima passing keras, kontrol bola yang baik dilakukan dengan cara...",opts:["Menyambut bola dengan kaki bagian dalam/telapak dan meredamnya searah datang bola","Menendang bola balik secepatnya","Membiarkan bola memantul jauh","Menahan bola dengan lutut"],ans:0,exp:"Kontrol yang benar meredam laju bola agar tetap dekat dengan kaki dan siap untuk dimainkan lagi."},
+  {cat:"Latihan & Fisik",diff:2,q:"Latihan menggiring bola zig-zag melewati cone terutama melatih...",opts:["Dribbling dan kelincahan","Kekuatan tendangan","Kemampuan heading","Ketepatan penalti"],ans:0,exp:"Cone drill melatih kontrol bola, perubahan arah, dan kelincahan kaki."},
+
+  /* ===== SULIT (3) ===== */
+  {cat:"Peraturan",diff:3,q:"Apabila akumulasi fouls sebuah tim mencapai 5 kali dalam satu babak, foul berikutnya menghasilkan...",opts:["Tendangan bebas langsung tanpa pagar lawan (second penalty bila dari area tertentu)","Hanya peringatan wasit","Tendangan sudut","Kartu merah otomatis"],ans:0,exp:"Setelah 5 fouls kumulatif, foul berikutnya dihukum tendangan bebas langsung tanpa pagar — dan penalti 10 meter jika pelanggarannya adalah foul penalti."},
+  {cat:"Peraturan",diff:3,q:"Second penalty dalam futsal (akibat foul ke-6) diambil dari jarak...",opts:["10 meter dari gawang","6 meter dari gawang","12 meter dari gawang","9 meter dari gawang"],ans:0,exp:"Tendangan penalti kedua dilakukan dari jarak 10 meter dengan pemain lawan berjarak minimal 5 meter."},
+  {cat:"Strategi & Posisi",diff:3,q:"Power play dalam futsal adalah strategi ketika...",opts:["Tim memainkan 5 pemain lapangan (kiper ikut menyerang) untuk menambah jumlah pemain saat menyerang","Tim bermain dengan 4 pemain karena satu dikartu","Semua pemain bertahan di area sendiri","Wasit menghentikan permainan"],ans:0,exp:"Power play biasanya dipakai saat tertinggal: kiper ikut menyerang sebagai pemain tambahan (5 vs 4)."},
+  {cat:"Latihan & Fisik",diff:3,q:"SAQ dalam program latihan futsal adalah singkatan dari...",opts:["Speed, Agility, Quickness","Strength, Arm, Quality","Skill, Attack, Quartet","Sprint, Aerobic, Quiet"],ans:0,exp:"SAQ melatih kecepatan, kelincahan, dan kecepatan reaksi — kombinasi kunci pemain futsal."},
+  {cat:"Teknik Dasar",diff:3,q:"Umpan yang sengaja diarahkan menembus lini pertahanan lawan ke ruang kosong disebut...",opts:["Umpan terobosan (through pass)","Umpan lambung","Umpan backheel","Umpan mati"],ans:0,exp:"Through pass memanfaatkan celah antar pemain bertahan sehingga penerima tinggal berhadapan dengan kiper."},
+  {cat:"Latihan & Fisik",diff:3,q:"Zona denyut jantung sekitar 70–85% dari denyut maksimal paling tepat untuk melatih...",opts:["Daya tahan intensitas pertandingan (aerobik-anaerobik)","Tidur dan pemulihan","Pemanasan ringan","Pendinginan"],ans:0,exp:"Latihan interval dan game-based training biasanya berada di zona 70–85% HRmax, mirip intensitas pertandingan."},
+  {cat:"Peraturan",diff:3,q:"Durasi istirahat antar babak dalam pertandingan futsal normal adalah maksimal...",opts:["10 menit","15 menit","5 menit","20 menit"],ans:0,exp:"Istirahat antar babak futsal maksimal 10 menit, ditentukan oleh regulasi pertandingan."},
+  {cat:"Strategi & Posisi",diff:3,q:"Gerakan pemain ketiga yang berlari tanpa bola setelah mengoper untuk membuka ruang dan menerima umpan balik disebut...",opts:["Third man run","Blind pass","Static play","Kick-off routine"],ans:0,exp:"Third man run menciptakan keunggulan jumlah sesaat karena pemain ketiga bergerak ke ruang bebas."},
+  {cat:"Teknik Dasar",diff:3,q:"Teknik menembak bola dengan kaki bagian luar depan untuk mengecoh arah tendangan disebut...",opts:["Outside foot shot","Instep drive","Toe poke","Bicycle kick"],ans:0,exp:"Outside foot shot dipakai untuk menembak cepat tanpa memberi tanda bahwa arah bola akan berubah."},
+  {cat:"Latihan & Fisik",diff:3,q:"Prinsip overload dalam latihan berarti...",opts:["Beban latihan ditingkatkan bertahap melewati kemampuan awal agar tubuh beradaptasi","Berlatih sampai kelelahan setiap hari","Hanya berlatih satu jenis gerakan","Mengurangi latihan sesering mungkin"],ans:0,exp:"Overload yang bertahap dan terprogram membuat otot dan sistem energi meningkat secara progresif."},
+  {cat:"Peraturan",diff:3,q:"Jika skor imbang pada final turnamen futsal sistem gugur, kelanjutan yang umum adalah...",opts:["Perpanjangan waktu 2 x 5 menit, lalu adu tendangan penalti","Pertandingan diulang besok","Kedua tim dinyatakan menang","Langsung adu lempar koin"],ans:0,exp:"Sesuai regulasi turnamen, pertandingan penentu biasanya lanjut ke perpanjangan waktu 2x5 menit lalu adu penalti."},
+  {cat:"Strategi & Posisi",diff:3,q:"Rotasi posisi dalam futsal bertujuan untuk...",opts:["Membingungkan lawan karena pemain bertukar peran dan tempat secara cair","Menghemat tenaga semua pemain","Menghindari aturan pergantian","Membuat kiper menjadi penyerang tetap"],ans:0,exp:"Rotasi yang terlatih membuka ruang dan membuat pertahanan lawan kesulitan mengikuti pergerakan."}
+];
+
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const diffLabel = d => d===1 ? "★☆☆ Mudah" : d===2 ? "★★☆ Sedang" : "★★★ Sulit";
+
+/* ================= AUDIO: SFX ================= */
+let actx=null, sfxGain=null, musicGain=null, musicBus=null, masterComp=null, delaySend=null;
+let stereoWidthVal=.8;
+function makeImpulse(dur=2.2,decay=2.8){
+  const rate=actx.sampleRate, len=Math.floor(rate*dur);
+  const buf=actx.createBuffer(2,len,rate);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+  }
+  return buf;
+}
+function ensureCtx(){
+  if(!actx){
+    try{
+      actx = new (window.AudioContext||window.webkitAudioContext)();
+      sfxGain = actx.createGain(); sfxGain.gain.value=.9; sfxGain.connect(actx.destination);
+      /* Rantai mastering stereo: volume -> compressor/limiter -> output */
+      const volEl=document.getElementById("musicVol");
+      musicGain = actx.createGain(); musicGain.gain.value = volEl ? volEl.value/100 : .35;
+      masterComp = actx.createDynamicsCompressor();
+      masterComp.threshold.value=-18; masterComp.knee.value=24; masterComp.ratio.value=4;
+      masterComp.attack.value=.003; masterComp.release.value=.24;
+      musicGain.connect(masterComp); masterComp.connect(actx.destination);
+      /* Bus musik */
+      musicBus = actx.createGain(); musicBus.gain.value=.9; musicBus.connect(musicGain);
+      /* Reverb stereo (convolution) */
+      const verb=actx.createConvolver(); verb.buffer=makeImpulse();
+      const verbWet=actx.createGain(); verbWet.gain.value=.5;
+      const verbSend=actx.createGain(); verbSend.gain.value=.32;
+      musicBus.connect(verbSend); verbSend.connect(verb); verb.connect(verbWet); verbWet.connect(musicGain);
+      /* Delay dotted-eighth untuk melodi */
+      const dly=actx.createDelay(2); dly.delayTime.value=60/84*.75;
+      const fbFilt=actx.createBiquadFilter(); fbFilt.type="lowpass"; fbFilt.frequency.value=3500;
+      const fb=actx.createGain(); fb.gain.value=.34;
+      dly.connect(fbFilt); fbFilt.connect(fb); fb.connect(dly);
+      const dlyWet=actx.createGain(); dlyWet.gain.value=.2;
+      dly.connect(dlyWet); dlyWet.connect(musicGain);
+      delaySend=actx.createGain(); delaySend.gain.value=.8; delaySend.connect(dly);
+      /* Buffer noise bersama (drum) */
+      noiseBuf=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);
+      const nd=noiseBuf.getChannelData(0);
+      for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+    }catch(err){ actx=null; /* WebAudio tidak tersedia: quiz tetap berjalan tanpa suara */ }
+  }
+  if(actx && actx.state==="suspended") actx.resume();
+}
+function sfxOn(){ return $("soundToggle").checked; }
+function tone(freq,dur,{type="sine",vol=.25,delay=0,slideTo=null,dest=null}={}){
+  if(!actx) return;
+  const t = actx.currentTime + delay;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(dest||sfxGain);
+  o.start(t); o.stop(t+dur+.05);
+}
+const playClick   = ()=>{ if(sfxOn()){ensureCtx(); tone(650,.08,{type:"triangle",vol:.2});} };
+const playCorrect = ()=>{ if(!sfxOn())return; ensureCtx(); [523.25,659.25,783.99].forEach((f,i)=>tone(f,.18,{type:"triangle",vol:.25,delay:i*.07})); };
+const playWrong   = ()=>{ if(!sfxOn())return; ensureCtx(); tone(200,.3,{type:"sawtooth",vol:.18,slideTo:110}); tone(140,.3,{type:"square",vol:.1,delay:.02}); };
+const playTick    = ()=>{ if(sfxOn()) tone(1200,.05,{type:"square",vol:.07}); };
+const playFinish  = ()=>{ if(!sfxOn())return; ensureCtx(); [523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,.22,{type:"triangle",vol:.25,delay:i*.11})); };
+
+/* ================= AUDIO: MUSIK LATAR — STEREO MASTER =================
+   Instrumental pop orisinal (bukan rekaman/melodi lagu berhak cipta):
+   piano + gitar stereo double-track + bass guitar + drum lengkap,
+   diproses lewat reverb, delay, dan compressor/limiter (mastering). */
+let musicTimer=null, musicStep=0, nextNoteTime=0, noiseBuf=null;
+const BPM=84, STEP_DUR=60/BPM/4; /* langkah ke-16 */
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+/* Progresi pop orisinal: Em - C - G - D */
+const CHORDS=[
+  {bass:40, tones:[52,55,59,64]},   /* Em */
+  {bass:36, tones:[48,52,55,60]},   /* C  */
+  {bass:43, tones:[55,59,62,67]},   /* G  */
+  {bass:38, tones:[50,54,57,62]}    /* D  */
+];
+/* Melodi piano utama orisinal, 64 langkah (4 bar) */
+const MELODY=[76,null,null,74, 71,null,null,null, 69,null,71,null, 74,null,null,null,
+              76,null,null,79, 76,null,74,null, 72,null,74,null, 76,null,null,null,
+              74,null,null,71, 74,null,76,null, 79,null,76,null, 74,null,null,null,
+              71,null,74,null, 76,null,74,null, 72,null,null,null, null,null,null,null];
+
+function panNode(pan){
+  if(actx.createStereoPanner){
+    const p=actx.createStereoPanner();
+    p.pan.value=Math.max(-1,Math.min(1,pan*stereoWidthVal));
+    p.connect(musicBus); return p;
+  }
+  return musicBus;
+}
+function pianoNote(midi,t,peak=.18,pan=0,dur=1.0,toDelay=false){
+  const f=mtof(midi);
+  const g=actx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  g.connect(panNode(pan));
+  if(toDelay) g.connect(delaySend);
+  [[1,"sine",1],[2,"triangle",.38],[3,"sine",.14]].forEach(([mult,type,amt])=>{
+    const o=actx.createOscillator(), og=actx.createGain();
+    o.type=type; o.frequency.value=f*mult; og.gain.value=amt;
+    o.connect(og); og.connect(g); o.start(t); o.stop(t+dur+.05);
+  });
+}
+function guitarNote(midi,t,pan,peak,detune,dur=.42){
+  const f=mtof(midi);
+  const g=actx.createGain();
+  g.gain.setValueAtTime(peak,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const flt=actx.createBiquadFilter(); flt.type="lowpass"; flt.frequency.value=2600; flt.Q.value=.6;
+  flt.connect(g); g.connect(panNode(pan));
+  [["sawtooth",1],["triangle",.6]].forEach(([type,amt])=>{
+    const o=actx.createOscillator(), og=actx.createGain();
+    o.type=type; o.frequency.value=f; o.detune.value=detune; og.gain.value=amt;
+    o.connect(og); og.connect(flt); o.start(t); o.stop(t+dur+.05);
+  });
+}
+function strum(tones,t,pan,peak=.1,up=false){
+  const notes=up?[...tones].reverse():tones;
+  notes.forEach((m,i)=>guitarNote(m,t+i*.028,pan,peak,pan<0?-7:7));
+}
+function bassNote(midi,t,dur,peak=.3){
+  const f=mtof(midi);
+  const g=actx.createGain();
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const flt=actx.createBiquadFilter(); flt.type="lowpass"; flt.frequency.value=750;
+  flt.connect(g); g.connect(musicBus);
+  [["sawtooth",.55],["sine",1]].forEach(([type,amt])=>{
+    const o=actx.createOscillator(), og=actx.createGain();
+    o.type=type; o.frequency.value=f; og.gain.value=amt;
+    o.connect(og); og.connect(flt); o.start(t); o.stop(t+dur+.05);
+  });
+}
+function kick(t){
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(44,t+.12);
+  g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  o.connect(g); g.connect(musicBus); o.start(t); o.stop(t+.22);
+}
+function noiseSrc(t,dur){
+  const s=actx.createBufferSource(); s.buffer=noiseBuf;
+  s.start(t,Math.random()*.2); s.stop(t+dur+.02); return s;
+}
+function snare(t){
+  const f=actx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800; f.Q.value=.8;
+  const g=actx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  noiseSrc(t,.18).connect(f); f.connect(g); g.connect(musicBus);
+  const o=actx.createOscillator(), og=actx.createGain();
+  o.type="triangle"; o.frequency.value=190;
+  og.gain.setValueAtTime(.25,t); og.gain.exponentialRampToValueAtTime(.0001,t+.08);
+  o.connect(og); og.connect(musicBus); o.start(t); o.stop(t+.1);
+}
+function hihat(t,open=false,peak=.12,pan=.35){
+  const f=actx.createBiquadFilter(); f.type="highpass"; f.frequency.value=7500;
+  const g=actx.createGain(); const d=open?.3:.05;
+  g.gain.setValueAtTime(peak,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  noiseSrc(t,d+.02).connect(f); f.connect(g); g.connect(panNode(pan));
+}
+function crash(t){
+  const f=actx.createBiquadFilter(); f.type="highpass"; f.frequency.value=5000;
+  const g=actx.createGain(); g.gain.setValueAtTime(.16,t); g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+  noiseSrc(t,1.15).connect(f); f.connect(g); g.connect(panNode(-.3));
+}
+function padChord(tones,t,dur){
+  tones.forEach((m,i)=>{
+    const pan=(-.7)+(i*(1.4/Math.max(1,tones.length-1)));
+    const g=actx.createGain();
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(.032,t+.5);
+    g.gain.setValueAtTime(.032,t+dur-.4);
+    g.gain.linearRampToValueAtTime(.0001,t+dur);
+    g.connect(panNode(pan));
+    [-6,6].forEach(det=>{
+      const o=actx.createOscillator(), og=actx.createGain();
+      o.type="sine"; o.frequency.value=mtof(m+12); o.detune.value=det; og.gain.value=.5;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t+dur+.05);
+    });
+  });
+}
+function scheduleStep(step,t){
+  const s=step%64, bar=Math.floor(s/16)%4, st=s%16;
+  const chord=CHORDS[bar];
+  /* ---- Drum lengkap ---- */
+  if(st===0||st===8||st===10) kick(t);
+  if(st===4||st===12) snare(t);
+  if(st%2===0) hihat(t,false,st%4===2?.15:.08,.35);
+  if(st===14) hihat(t,true,.09,.35);
+  if(s===0) crash(t);
+  /* ---- Bass guitar ---- */
+  if(st===0)  bassNote(chord.bass,t,STEP_DUR*7,.34);
+  if(st===8)  bassNote(chord.bass,t,STEP_DUR*3,.30);
+  if(st===11) bassNote(chord.bass+7,t,STEP_DUR*2,.26);
+  if(st===14) bassNote(chord.bass+12,t,STEP_DUR*2,.24);
+  /* ---- Piano: stab + arpeggio ---- */
+  if(st===0)  chord.tones.forEach((m,i)=>pianoNote(m,t+i*.012,.10,i%2?.25:-.25,.95));
+  if(st===8)  chord.tones.forEach((m,i)=>pianoNote(m,t+i*.012,.08,i%2?-.25:.25,.9));
+  if(st===4)  pianoNote(chord.tones[2]+12,t,.12,.2,.7);
+  if(st===12) pianoNote(chord.tones[1]+12,t,.10,-.2,.7);
+  /* ---- Gitar ritme stereo double-track ---- */
+  if(st===0){ strum(chord.tones,t,-.6,.105); strum(chord.tones,t+.015,.6,.105); }
+  if(st===8){ strum(chord.tones,t,-.6,.09);  strum(chord.tones,t+.015,.6,.09); }
+  if(st===10){ strum(chord.tones,t,-.5,.055,true); strum(chord.tones,t+.015,.5,.055,true); }
+  if(st===14){ strum(chord.tones,t,-.55,.07,true); strum(chord.tones,t+.015,.55,.07,true); }
+  /* ---- Pad + melodi piano utama ---- */
+  if(st===0) padChord(chord.tones,t,STEP_DUR*16);
+  const mel=MELODY[s];
+  if(mel) pianoNote(mel,t,.20,.08,.9,true);
+}
+function scheduler(){
+  if(!actx) return;
+  const now=actx.currentTime;
+  /* Tab lama di-background: jangan jadwalkan semua nada tertinggal sekaligus (ledakan suara) */
+  if(nextNoteTime < now-.05) nextNoteTime=now+.05;
+  while(nextNoteTime < now+.16){
+    scheduleStep(musicStep,nextNoteTime);
+    nextNoteTime+=STEP_DUR; musicStep++;
+  }
+}
+function startMusic(){
+  ensureCtx();
+  if(!actx || musicTimer) return;
+  if(musicBus){ /* pulihkan gain setelah stop sebelumnya */
+    musicBus.gain.cancelScheduledValues(actx.currentTime);
+    musicBus.gain.setTargetAtTime(.9,actx.currentTime,.03);
+  }
+  musicStep=0; nextNoteTime=actx.currentTime+.08;
+  musicTimer=setInterval(scheduler,25);
+}
+function stopMusic(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+  /* Redam bus cepat agar nada yang sudah terjadwal (<0,16 dtk) tidak berbunyi setelah OFF;
+     gaung reverb/delay tetap hilang alami. */
+  if(musicBus && actx) musicBus.gain.setTargetAtTime(0,actx.currentTime,.03);
+}
+function syncMusicBtns(){
+  const on = $("musicToggle").checked;
+  $("quizMusicBtn").textContent = on ? "🎵" : "🔇";
+  $("quizMusicBtn").classList.toggle("off",!on);
+  const sOn = $("soundToggle").checked;
+  $("quizSoundBtn").textContent = sOn ? "🔊" : "🔇";
+  $("quizSoundBtn").classList.toggle("off",!sOn);
+}
+
+/* ================= STATE ================= */
+let selectedDiff="medium";
+let S=null;
+
+function getSettings(){
+  const custom = selectedDiff==="custom";
+  let levels;
+  if(selectedDiff==="easy") levels=[1];
+  else if(selectedDiff==="medium") levels=[2];
+  else if(selectedDiff==="hard") levels=[3];
+  else if(selectedDiff==="mixed") levels=[1,2,3];
+  else {
+    levels=[...document.querySelectorAll(".lvl-check:checked")].map(c=>+c.value);
+    if(!levels.length) levels=[1,2,3];
+  }
+  /* Sanitasi: nilai apa pun dari DOM dianggap tidak tepercaya sampai lolos whitelist/clamp */
+  const KNOWN_CATS=["Peraturan","Teknik Dasar","Latihan & Fisik","Strategi & Posisi"];
+  const cats = (custom ? [...document.querySelectorAll("#catChips .chip.on")].map(c=>c.dataset.cat) : []).filter(c=>KNOWN_CATS.includes(c));
+  const safeLevels = levels.filter(v=>[1,2,3].includes(v));
+  if(!safeLevels.length) safeLevels.push(1,2,3);
+  const count = Math.min(20, Math.max(5, parseInt($("qCount").value,10) || 10));
+  const timeRaw = parseInt(custom ? $("timeSelectCustom").value : $("timeSelect").value, 10);
+  const time = [0,10,15,20,30,45].includes(timeRaw) ? timeRaw : 20;
+  const modeRaw = custom ? $("modeSelect").value : $("modeSelectPreset").value;
+  const mode = modeRaw==="ujian" ? "ujian" : "latihan";
+  return { levels:safeLevels, cats, count, time, mode };
+}
+
+function isValidQ(q){
+  return !!q && typeof q.q==="string" && q.q.trim().length>0 &&
+    Array.isArray(q.opts) && q.opts.length===4 &&
+    q.opts.every(o=>typeof o==="string" && o.trim().length>0) &&
+    Number.isInteger(q.ans) && q.ans>=0 && q.ans<4;
+}
+function buildQuestions(set){
+  let pool = BANK.filter(q =>
+    isValidQ(q) &&
+    set.levels.includes(q.diff) &&
+    (set.cats.length===0 || set.cats.includes(q.cat))
+  );
+  const available = pool.length;
+  if(available===0) pool=[...BANK]; /* jaring pengaman, seharusnya tidak pernah terjadi */
+  pool = shuffle(pool);
+  /* Dibatasi sesuai filter — tidak dicampur soal dari luar pilihan pengguna */
+  const picked = pool.slice(0,set.count);
+  const list = picked.map(q=>{
+    const correctText=q.opts[q.ans];
+    const opts=shuffle(q.opts);
+    return {cat:q.cat,diff:q.diff,q:q.q,opts,correctIdx:opts.indexOf(correctText),correctText,exp:q.exp};
+  });
+  return {list, available: available===0 ? BANK.length : available};
+}
+
+/* ================= QUIZ FLOW ================= */
+let toastTimer=null;
+function showToast(msg){
+  const t=$("toast"); if(!t) return;
+  t.textContent=msg;
+  t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
+}
+function startQuiz(){
+  ensureCtx();
+  if($("musicToggle").checked) startMusic();
+  const set=getSettings();
+  const built=buildQuestions(set);
+  const qs=built.list;
+  S={qs,idx:0,score:0,streak:0,bestStreak:0,answers:[],locked:false,timer:null,timeLeft:0,timeTotal:set.time,mode:set.mode,startAt:Date.now(),lastTickSec:-1,deadline:0};
+  if(built.available < set.count){
+    showToast(`Soal untuk pilihan ini tersedia ${built.available} soal — quiz dimulai dengan ${qs.length} soal.`);
+  }
+  $("homeScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("quizScreen").classList.remove("hidden");
+  $("qTotal").textContent=qs.length;
+  window.scrollTo({top:0,behavior:"smooth"});
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=S.qs[S.idx];
+  S.locked=false;
+  $("qNow").textContent=S.idx+1;
+  $("scoreVal").textContent=S.score;
+  $("streakVal").textContent=S.streak;
+  $("progressFill").style.width=((S.idx)/S.qs.length*100)+"%";
+  $("qCat").textContent = q.cat==="Peraturan"?"📜 Peraturan":q.cat==="Teknik Dasar"?"⚽ Teknik Dasar":q.cat==="Latihan & Fisik"?"🏃 Latihan & Fisik":"🧠 Strategi & Posisi";
+  $("qDiff").textContent=diffLabel(q.diff);
+  $("qText").textContent=q.q;
+
+  const box=$("answers"); box.replaceChildren();
+  const letters=["A","B","C","D"];
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="ans-btn";
+    const letterEl=document.createElement("span");
+    letterEl.className="letter";
+    letterEl.textContent=letters[i];
+    const optEl=document.createElement("span");
+    optEl.textContent=opt; /* teks soal selalu dirender sebagai teks, tidak pernah HTML */
+    b.append(letterEl,optEl);
+    b.onclick=()=>selectAnswer(i);
+    box.appendChild(b);
+  });
+
+  const eb=$("explainBox"); eb.className="explain"; eb.replaceChildren();
+  $("nextBtn").className="btn-next";
+  $("nextBtn").textContent = S.idx===S.qs.length-1 ? "🏁 Lihat Hasil Akhir" : "Soal Berikutnya ➜";
+
+  startTimerForQuestion();
+}
+
+function startTimerForQuestion(){
+  stopTimer();
+  const hasTime=S.timeTotal>0;
+  $("timerTrack").style.display = hasTime?"block":"none";
+  $("qTime").style.display = hasTime?"":"none";
+  if(!hasTime){ S.deadline=0; return; }
+  S.timeLeft=S.timeTotal; S.lastTickSec=-1;
+  /* Deadline absolut: tetap akurat walau tab di-background dan interval di-throttle browser */
+  S.deadline=Date.now()+S.timeTotal*1000;
+  updateTimerUI();
+  S.timer=setInterval(()=>{
+    S.timeLeft=Math.max(0,(S.deadline-Date.now())/1000);
+    updateTimerUI();
+    const sec=Math.ceil(S.timeLeft);
+    if(sec<=5 && sec>=1 && sec!==S.lastTickSec){ S.lastTickSec=sec; playTick(); }
+    if(S.timeLeft<=0){ stopTimer(); onTimeout(); }
+  },100);
+}
+function updateTimerUI(){
+  const pct=S.timeTotal? (S.timeLeft/S.timeTotal*100):0;
+  const f=$("timerFill");
+  f.style.width=pct+"%";
+  f.classList.toggle("danger",S.timeLeft<=5);
+  $("qTime").textContent=`⏱️ ${Math.ceil(S.timeLeft)}s`;
+}
+function stopTimer(){ if(S.timer){clearInterval(S.timer); S.timer=null;} }
+
+function markButtons(chosen, reveal=true){
+  const q=S.qs[S.idx];
+  [...$("answers").children].forEach((b,i)=>{
+    b.disabled=true;
+    if(i===chosen && chosen===q.correctIdx) b.classList.add("correct");
+    else if(reveal && i===q.correctIdx) b.classList.add("correct");
+    else if(i===chosen) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+}
+
+function showExplain(good,title,extra="",showExp=true){
+  const eb=$("explainBox");
+  eb.className="explain show "+(good?"good":"bad");
+  const q=S.qs[S.idx];
+  const titleEl=document.createElement("b");
+  titleEl.className="title";
+  titleEl.textContent=title;
+  const bodyEl=document.createElement("span");
+  bodyEl.textContent = showExp ? ((extra?extra+" ":"")+q.exp) : extra;
+  eb.replaceChildren(titleEl,bodyEl);
+}
+
+function selectAnswer(i){
+  if(S.locked) return;
+  S.locked=true; stopTimer();
+  if(S.timeTotal>0 && S.deadline) S.timeLeft=Math.max(0,(S.deadline-Date.now())/1000);
+  const q=S.qs[S.idx];
+  const correct = i===q.correctIdx;
+  let pts=0;
+  if(correct){
+    S.streak++; S.bestStreak=Math.max(S.bestStreak,S.streak);
+    const timeBonus = S.timeTotal>0 ? Math.round((S.timeLeft/S.timeTotal)*50) : 25;
+    const streakBonus = Math.min((S.streak-1)*10,50);
+    pts = 100+timeBonus+streakBonus;
+    S.score+=pts;
+    playCorrect();
+  }else{
+    S.streak=0; playWrong();
+  }
+  $("scoreVal").textContent=S.score;
+  $("streakVal").textContent=S.streak;
+  markButtons(i, S.mode==="latihan");
+  S.answers.push({q:q.q,chosen:i>=0?q.opts[i]:"—",correctText:q.correctText,isCorrect:correct,exp:q.exp,timeout:false,pts});
+  if(S.mode==="latihan"){
+    showExplain(correct,
+      correct?`✅ Benar! +${pts} poin`:`❌ Kurang tepat. Jawaban benar: ${q.correctText}`,
+      correct?"Kerja bagus!":"");
+  }else{
+    /* Mode ujian: tanpa pembahasan, jawaban benar tidak dibuka sampai akhir */
+    showExplain(correct, correct?`✅ Benar! +${pts} poin`:"❌ Kurang tepat.",
+      correct?"Lanjut ke soal berikutnya!":"Pembahasan akan ditampilkan di akhir quiz.", false);
+  }
+  $("nextBtn").classList.add("show");
+  $("progressFill").style.width=(((S.idx+1)/S.qs.length)*100)+"%";
+}
+
+function onTimeout(){
+  if(S.locked) return;
+  S.locked=true;
+  S.streak=0; $("streakVal").textContent=0;
+  playWrong();
+  const q=S.qs[S.idx];
+  markButtons(-1, S.mode==="latihan");
+  S.answers.push({q:q.q,chosen:"⏰ Waktu habis",correctText:q.correctText,isCorrect:false,exp:q.exp,timeout:true,pts:0});
+  if(S.mode==="latihan"){
+    showExplain(false,`⏰ Waktu habis! Jawaban benar: ${q.correctText}`);
+  }else{
+    showExplain(false,"⏰ Waktu habis!","Pembahasan akan ditampilkan di akhir quiz.",false);
+  }
+  $("nextBtn").classList.add("show");
+  $("progressFill").style.width=(((S.idx+1)/S.qs.length)*100)+"%";
+}
+
+function finishQuiz(){
+  stopTimer();
+  playFinish();
+  const total=S.qs.length;
+  const correctCount=S.answers.filter(a=>a.isCorrect).length;
+  const acc=Math.round(correctCount/total*100);
+  const secs=Math.round((Date.now()-S.startAt)/1000);
+  let grade,sub,emoji;
+  if(acc>=90){grade="🏆 MVP Futsal!";sub="Luar biasa! Kamu menguasai peraturan, teknik, dan latihan futsal seperti pemain pro.";emoji="🏆";}
+  else if(acc>=70){grade="🔥 Pemain Inti!";sub="Hebat! Tinggal poles sedikit lagi, kamu siap jadi kapten di lapangan.";emoji="🔥";}
+  else if(acc>=50){grade="⚽ Pemain Cadangan Berbakat";sub="Cukup baik! Terus berlatih dan pelajari pembahasannya, levelmu pasti naik.";emoji="⚽";}
+  else{grade="🌱 Pemain Pemula";sub="Tidak apa-apa, semua pemain hebat mulai dari nol. Ayo coba mode Mudah lalu naikkan levelnya!";emoji="🌱";}
+
+  $("gradeTitle").textContent=grade;
+  $("gradeSub").textContent=sub+` Waktu bermain: ${secs} detik.`;
+  $("trophyEmoji").textContent=emoji;
+  $("rScore").textContent=S.score;
+  $("rCorrect").textContent=`${correctCount}/${total}`;
+  $("rAcc").textContent=acc+"%";
+  $("rStreak").textContent=S.bestStreak;
+
+  const list=$("reviewList"); list.replaceChildren();
+  S.answers.forEach((a,i)=>{
+    const d=document.createElement("div");
+    d.className="review-item";
+    const rq=document.createElement("div");
+    rq.className="rq";
+    rq.textContent=`${i+1}. ${a.q}`;
+    const statusLine=document.createElement("div");
+    const statusEl=document.createElement("span");
+    if(a.timeout){ statusEl.className="no"; statusEl.textContent="⏰ Waktu habis"; }
+    else if(a.isCorrect){ statusEl.className="ok"; statusEl.textContent=`✅ Benar (+${a.pts} poin)`; }
+    else { statusEl.className="no"; statusEl.textContent="❌ Salah"; }
+    const correctEl=document.createElement("b");
+    correctEl.textContent=a.correctText;
+    statusLine.append(statusEl, document.createTextNode(" • Jawaban benar: "), correctEl);
+    d.appendChild(rq);
+    d.appendChild(statusLine);
+    if(!a.isCorrect && !a.timeout){
+      const extra=document.createElement("div");
+      const chosenEl=document.createElement("span");
+      chosenEl.className="no";
+      chosenEl.textContent=a.chosen;
+      extra.append(document.createTextNode("Jawabanmu: "), chosenEl);
+      d.appendChild(extra);
+    }
+    const expEl=document.createElement("div");
+    expEl.className="rexp";
+    expEl.textContent="💡 "+a.exp;
+    d.appendChild(expEl);
+    list.appendChild(d);
+  });
+
+  $("quizScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= EVENT WIRING ================= */
+$("diffGrid").addEventListener("click",e=>{
+  const card=e.target.closest(".diff-card"); if(!card) return;
+  playClick();
+  document.querySelectorAll(".diff-card").forEach(c=>c.classList.remove("active"));
+  card.classList.add("active");
+  selectedDiff=card.dataset.diff;
+  const isCustom = selectedDiff==="custom";
+  $("customPanel").classList.toggle("hidden",!isCustom);
+  /* sinkronkan waktu & mode antara panel preset dan panel kustom */
+  const presetTime={easy:"30",medium:"20",hard:"15",mixed:"20"};
+  if(presetTime[selectedDiff]) $("timeSelect").value=presetTime[selectedDiff];
+  $("timeSelectCustom").value=$("timeSelect").value;
+  $("modeSelect").value=$("modeSelectPreset").value;
+});
+
+$("catChips").addEventListener("click",e=>{
+  const chip=e.target.closest(".chip"); if(!chip) return;
+  playClick();
+  chip.classList.toggle("on");
+});
+
+$("qCount").addEventListener("input",e=>{ $("qCountVal").textContent=e.target.value; });
+
+/* Cerminan dua arah: ubah di panel preset langsung mengubah panel kustom, dan sebaliknya */
+$("timeSelect").addEventListener("change",e=>{ $("timeSelectCustom").value=e.target.value; });
+$("timeSelectCustom").addEventListener("change",e=>{ $("timeSelect").value=e.target.value; });
+$("modeSelectPreset").addEventListener("change",e=>{ $("modeSelect").value=e.target.value; });
+$("modeSelect").addEventListener("change",e=>{ $("modeSelectPreset").value=e.target.value; });
+
+$("musicVol").addEventListener("input",e=>{
+  $("musicVolVal").textContent=e.target.value+"%";
+  if(musicGain) musicGain.gain.value=e.target.value/100;
+});
+
+$("musicToggle").addEventListener("change",e=>{
+  syncMusicBtns();
+  if(e.target.checked){ startMusic(); } else stopMusic();
+});
+$("soundToggle").addEventListener("change",()=>{ syncMusicBtns(); if(sfxOn()) playClick(); });
+
+$("stereoWidth").addEventListener("input",e=>{
+  $("stereoWidthVal").textContent=e.target.value+"%";
+  stereoWidthVal=e.target.value/100;
+});
+
+$("testSoundBtn").addEventListener("click",()=>{
+  ensureCtx();
+  /* Hormati toggle pengguna: musik hanya berbunyi bila memang diaktifkan */
+  if($("musicToggle").checked) startMusic();
+  syncMusicBtns();
+  if(sfxOn()){ playClick(); setTimeout(playCorrect,180); }
+  else if(!$("musicToggle").checked) showToast("Nyalakan Efek Suara 🔊 atau Musik Latar 🎵 dulu ya!");
+});
+
+$("quizMusicBtn").addEventListener("click",()=>{
+  $("musicToggle").checked=!$("musicToggle").checked;
+  syncMusicBtns();
+  if($("musicToggle").checked) startMusic(); else stopMusic();
+});
+$("quizSoundBtn").addEventListener("click",()=>{
+  $("soundToggle").checked=!$("soundToggle").checked;
+  syncMusicBtns(); if(sfxOn()) playClick();
+});
+
+$("startBtn").addEventListener("click",()=>{ playClick(); startQuiz(); });
+$("retryBtn").addEventListener("click",()=>{ playClick(); startQuiz(); });
+function goHome(){
+  stopTimer();
+  $("resultScreen").classList.add("hidden");
+  $("quizScreen").classList.add("hidden");
+  $("homeScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("homeBtn").addEventListener("click",()=>{ playClick(); goHome(); });
+$("quitBtn").addEventListener("click",()=>{ playClick(); goHome(); });
+$("nextBtn").addEventListener("click",()=>{
+  playClick();
+  if(S.idx < S.qs.length-1){ S.idx++; renderQuestion(); }
+  else finishQuiz();
+});
+
+syncMusicBtns();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6526d129a333dd1',t:'MTc5NjQ2NzE1Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6526d129a333dd1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
