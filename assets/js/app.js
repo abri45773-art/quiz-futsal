@@ -36,10 +36,13 @@ function getSettings(){
   return { levels:safeLevels, cats, count, time, mode };
 }
 
+const KNOWN_QUESTION_CATS=["Peraturan","Teknik Dasar","Latihan & Fisik","Strategi & Posisi"];
 function isValidQ(q){
-  return !!q && typeof q.q==="string" && q.q.trim().length>0 &&
+  return !!q && KNOWN_QUESTION_CATS.includes(q.cat) && [1,2,3].includes(q.diff) &&
+    typeof q.exp==="string" && q.exp.trim().length>0 && typeof q.q==="string" && q.q.trim().length>0 &&
     Array.isArray(q.opts) && q.opts.length===4 &&
     q.opts.every(o=>typeof o==="string" && o.trim().length>0) &&
+    new Set(q.opts.map(o=>o.trim())).size===4 &&
     Number.isInteger(q.ans) && q.ans>=0 && q.ans<4;
 }
 function buildQuestions(set){
@@ -49,7 +52,6 @@ function buildQuestions(set){
     (set.cats.length===0 || set.cats.includes(q.cat))
   );
   const available = pool.length;
-  if(available===0) pool=[...BANK]; /* jaring pengaman, seharusnya tidak pernah terjadi */
   pool = shuffle(pool);
   /* Dibatasi sesuai filter — tidak dicampur soal dari luar pilihan pengguna */
   const picked = pool.slice(0,set.count);
@@ -58,7 +60,7 @@ function buildQuestions(set){
     const opts=shuffle(q.opts);
     return {cat:q.cat,diff:q.diff,q:q.q,opts,correctIdx:opts.indexOf(correctText),correctText,exp:q.exp};
   });
-  return {list, available: available===0 ? BANK.length : available};
+  return {list, available};
 }
 
 /* ================= QUIZ FLOW ================= */
@@ -76,6 +78,8 @@ function startQuiz(){
   const set=getSettings();
   const built=buildQuestions(set);
   const qs=built.list;
+  if(!qs.length){ showToast("Tidak ada soal valid untuk pilihan ini. Ubah level atau kategori."); return; }
+  stopTimer();
   S={qs,idx:0,score:0,streak:0,bestStreak:0,answers:[],locked:false,timer:null,timeLeft:0,timeTotal:set.time,mode:set.mode,startAt:Date.now(),lastTickSec:-1,deadline:0};
   if(built.available < set.count){
     showToast(`Soal untuk pilihan ini tersedia ${built.available} soal — quiz dimulai dengan ${qs.length} soal.`);
@@ -92,8 +96,8 @@ function renderQuestion(){
   const q=S.qs[S.idx];
   S.locked=false;
   $("qNow").textContent=S.idx+1;
-  $("scoreVal").textContent=S.score;
-  $("streakVal").textContent=S.streak;
+  $("scoreVal").textContent=S.mode==="ujian" ? "—" : S.score;
+  $("streakVal").textContent=S.mode==="ujian" ? "—" : S.streak;
   $("progressFill").style.width=((S.idx)/S.qs.length*100)+"%";
   $("qCat").textContent = q.cat==="Peraturan"?"📜 Peraturan":q.cat==="Teknik Dasar"?"⚽ Teknik Dasar":q.cat==="Latihan & Fisik"?"🏃 Latihan & Fisik":"🧠 Strategi & Posisi";
   $("qDiff").textContent=diffLabel(q.diff);
@@ -147,13 +151,14 @@ function updateTimerUI(){
   f.classList.toggle("danger",S.timeLeft<=5);
   $("qTime").textContent=`⏱️ ${Math.ceil(S.timeLeft)}s`;
 }
-function stopTimer(){ if(S.timer){clearInterval(S.timer); S.timer=null;} }
+function stopTimer(){ if(S && S.timer){clearInterval(S.timer); S.timer=null;} }
 
 function markButtons(chosen, reveal=true){
   const q=S.qs[S.idx];
   [...$("answers").children].forEach((b,i)=>{
     b.disabled=true;
-    if(i===chosen && chosen===q.correctIdx) b.classList.add("correct");
+    if(!reveal){ if(i===chosen) b.classList.add("selected"); else b.classList.add("dim"); }
+    else if(i===chosen && chosen===q.correctIdx) b.classList.add("correct");
     else if(reveal && i===q.correctIdx) b.classList.add("correct");
     else if(i===chosen) b.classList.add("wrong");
     else b.classList.add("dim");
@@ -173,7 +178,10 @@ function showExplain(good,title,extra="",showExp=true){
 }
 
 function selectAnswer(i){
-  if(S.locked) return;
+  if(!S || S.locked || !Number.isInteger(i) || i<0 || i>=S.qs[S.idx].opts.length) return;
+  if(S.timeTotal>0 && S.deadline && Date.now()>=S.deadline){
+    S.timeLeft=0; updateTimerUI(); stopTimer(); onTimeout(); return;
+  }
   S.locked=true; stopTimer();
   if(S.timeTotal>0 && S.deadline) S.timeLeft=Math.max(0,(S.deadline-Date.now())/1000);
   const q=S.qs[S.idx];
@@ -185,12 +193,12 @@ function selectAnswer(i){
     const streakBonus = Math.min((S.streak-1)*10,50);
     pts = 100+timeBonus+streakBonus;
     S.score+=pts;
-    playCorrect();
+    if(S.mode==="latihan") playCorrect();
   }else{
-    S.streak=0; playWrong();
+    S.streak=0; if(S.mode==="latihan") playWrong();
   }
-  $("scoreVal").textContent=S.score;
-  $("streakVal").textContent=S.streak;
+  $("scoreVal").textContent=S.mode==="ujian" ? "—" : S.score;
+  $("streakVal").textContent=S.mode==="ujian" ? "—" : S.streak;
   markButtons(i, S.mode==="latihan");
   S.answers.push({q:q.q,chosen:i>=0?q.opts[i]:"—",correctText:q.correctText,isCorrect:correct,exp:q.exp,timeout:false,pts});
   if(S.mode==="latihan"){
@@ -199,8 +207,7 @@ function selectAnswer(i){
       correct?"Kerja bagus!":"");
   }else{
     /* Mode ujian: tanpa pembahasan, jawaban benar tidak dibuka sampai akhir */
-    showExplain(correct, correct?`✅ Benar! +${pts} poin`:"❌ Kurang tepat.",
-      correct?"Lanjut ke soal berikutnya!":"Pembahasan akan ditampilkan di akhir quiz.", false);
+    showExplain(true, "Jawaban tersimpan.", "Hasil dan pembahasan ditampilkan di akhir quiz.", false);
   }
   $("nextBtn").classList.add("show");
   $("progressFill").style.width=(((S.idx+1)/S.qs.length)*100)+"%";
@@ -209,8 +216,8 @@ function selectAnswer(i){
 function onTimeout(){
   if(S.locked) return;
   S.locked=true;
-  S.streak=0; $("streakVal").textContent=0;
-  playWrong();
+  S.streak=0; $("streakVal").textContent=S.mode==="ujian" ? "—" : 0;
+  if(S.mode==="latihan") playWrong();
   const q=S.qs[S.idx];
   markButtons(-1, S.mode==="latihan");
   S.answers.push({q:q.q,chosen:"⏰ Waktu habis",correctText:q.correctText,isCorrect:false,exp:q.exp,timeout:true,pts:0});
@@ -359,6 +366,7 @@ $("homeBtn").addEventListener("click",()=>{ playClick(); goHome(); });
 $("quitBtn").addEventListener("click",()=>{ playClick(); goHome(); });
 $("nextBtn").addEventListener("click",()=>{
   playClick();
+  if(!S || !S.locked) return;
   if(S.idx < S.qs.length-1){ S.idx++; renderQuestion(); }
   else finishQuiz();
 });
