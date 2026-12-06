@@ -15,7 +15,7 @@ Quiz interaktif berbahasa Indonesia untuk belajar **futsal**: peraturan, teknik 
 | 📚 **36 soal** | Tersebar merata: 12 soal tiap level, 4 kategori materi |
 | ⏱️ **Timer per soal** | 10 / 15 / 20 / 30 / 45 detik, atau tanpa timer dengan deadline absolut (tetap akurat walau tab dipindah) |
 | 🏃 **Mode Latihan** | Pembahasan langsung muncul setelah menjawab |
-| 📝 **Mode Ujian** | Kunci jawaban & pembahasan hanya dibuka di akhir |
+| 📝 **Mode Ujian** | Umpan balik, skor, kunci jawaban & pembahasan ditampilkan di akhir |
 | 🔥 **Streak & bonus poin** | Benar beruntun menambah poin; jawab cepat dapat bonus waktu |
 | 📊 **Hasil lengkap** | Skor akhir, jumlah benar, akurasi, streak terbaik, dan rekap pembahasan semua soal |
 | 🎧 **Efek suara** | Klik, benar, salah, tick timer, dan suara selesai (Web Audio API) |
@@ -133,11 +133,11 @@ Buka `assets/js/bank.js` dan tambahkan objek baru ke array `BANK`:
 Aturan validasi (soal tidak valid otomatis diabaikan):
 
 * `q` harus teks tidak kosong
-* `opts` harus **tepat 4** pilihan, semuanya teks tidak kosong
+* `opts` harus **tepat 4** pilihan unik, semuanya teks tidak kosong
 * `ans` bilangan bulat 0–3
 * `diff` harus 1, 2, atau 3
 * `cat` harus salah satu dari 4 kategori di atas
-* `exp` berisi pembahasan
+* `exp` berisi teks pembahasan tidak kosong
 
 ---
 
@@ -188,3 +188,7 @@ Bebas digunakan untuk latihan, pembelajaran, dan kegiatan olahraga. Silakan modi
 ---
 
 ⚽ **Quiz Futsal dan Latihan** — dibuat untuk belajar sambil bermain. Selamat berlatih, calon MVP! 🏆
+
+## 🔒 Batas keamanan
+
+Halaman memakai Content Security Policy untuk membatasi sumber skrip dan mencegah pemuatan sumber eksternal yang tidak diperlukan. Versi standalone memakai hash skrip inline; perbarui hash CSP jika skripnya diubah. Kebijakan ini bukan pengganti header keamanan server (seperti HTTPS dan `frame-ancestors`). Semua soal dan jawaban berada di browser, sehingga mode ujian tidak mencegah pengguna yang membuka developer tools melihat atau mengubahnya. Jangan gunakan aplikasi ini sebagai ujian berisiko tinggi tanpa validasi dan penilaian di server.
