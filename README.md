@@ -19,7 +19,7 @@ Quiz interaktif berbahasa Indonesia untuk belajar **futsal**: peraturan, teknik 
 | 🔥 **Streak & bonus poin** | Benar beruntun menambah poin; jawab cepat dapat bonus waktu |
 | 📊 **Hasil lengkap** | Skor akhir, jumlah benar, akurasi, streak terbaik, dan rekap pembahasan semua soal |
 | 🎧 **Efek suara** | Klik, benar, salah, tick timer, dan suara selesai (Web Audio API) |
-| 🎵 **Musik latar orisinal** | Melodi dan bass sintetis yang ringan; nonaktif secara bawaan |
+| 🎵 **Musik latar orisinal** | Gitar klasik sintetis, drum, dan bass yang ringan; nonaktif secara bawaan |
 | 🎚️ **Kontrol audio** | Toggle efek suara & musik, volume musik, dan lebar stereo (0–100%) |
 | 📱 **Responsif** | Tampilan rapi dari layar HP sampai desktop |
 | 🔒 **Aman** | Semua teks soal dirender sebagai teks (bukan HTML), input pengguna disanitasi whitelist/clamp |
@@ -143,7 +143,7 @@ Aturan validasi (soal tidak valid otomatis diabaikan):
 
 ## 🎵 Catatan Audio
 
-Semua suara dibuat **programatik** dengan Web Audio API — tidak ada file audio eksternal, sehingga proyek tetap ringan dan bebas masalah lisensi. Musik latar menggunakan melodi dan bass sintetis sederhana (84 BPM), tanpa efek berat. Musik dijeda saat tab tidak terlihat dan dilanjutkan saat kembali jika masih aktif.
+Semua suara dibuat **programatik** dengan Web Audio API — tidak ada file audio eksternal, sehingga proyek tetap ringan dan bebas masalah lisensi. Musik latar menggunakan petikan gitar klasik sintetis, drum dan bass (84 BPM), tanpa efek berat; instrumennya bukan rekaman asli. Musik dijeda saat tab tidak terlihat dan dilanjutkan saat kembali jika masih aktif.
 
 Bila browser tidak mendukung Web Audio, quiz **tetap berjalan normal** tanpa suara.
 
